@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estuding.ai - Tutoría Inteligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="bg-slate-900 text-white font-sans overflow-hidden">
+
+    <div class="flex h-screen">
+        <aside class="w-72 bg-slate-800 p-6 flex flex-col border-r border-slate-700 hidden md:flex">
+            <h1 class="text-2xl font-bold text-indigo-400 mb-8"><i class="fas fa-brain mr-3"></i>Estuding.ai</h1>
+            <nav class="flex-1 space-y-4">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Materias activas</p>
+                <div class="p-3 bg-indigo-600/10 text-indigo-400 rounded-xl border border-indigo-500/20 text-sm">
+                    <i class="fas fa-wave-square mr-2"></i> Señales y Sistemas
+                </div>
+                <div class="p-3 hover:bg-slate-700 text-slate-400 rounded-xl text-sm transition cursor-pointer">
+                    <i class="fas fa-bolt mr-2"></i> Física II
+                </div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 flex flex-col">
+            <header class="h-16 border-b border-slate-800 flex items-center px-8 bg-slate-900/80">
+                <span class="text-sm font-medium"><i class="fas fa-circle text-green-500 text-[8px] mr-2 animate-pulse"></i> Tutor Inteligente Online</span>
+            </header>
+
+            <section id="chat-box" class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-900">
+                <div class="flex justify-start">
+                    <div class="bg-slate-800 p-4 rounded-2xl rounded-tl-none max-w-2xl text-sm border border-slate-700">
+                        ¡Hola! Soy tu tutor de <b>Estuding.ai</b>. Puedo resolver ejercicios, resumir textos, explicarte cosas "en criollo" con analogías o hasta generarte esquemas técnicos. ¿En qué andamos hoy?
+                    </div>
+                </div>
+            </section>
+
+            <footer class="p-6 bg-slate-900">
+                <div class="max-w-4xl mx-auto relative">
+                    <input type="text" id="input-msg" placeholder="Ej: 'Explicame en criollo la Ley de Ohm' o 'Dibujá un circuito RLC'..." 
+                           class="w-full bg-slate-800 border border-slate-700 rounded-2xl py-4 px-6 pr-16 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition shadow-2xl">
+                    <button id="send-btn" class="absolute right-4 top-1/2 -translate-y-1/2 text-indigo-400 hover:text-white transition">
+                        <i class="fas fa-paper-plane text-xl"></i>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const inputMsg = document.getElementById('input-msg');
+        const sendBtn = document.getElementById('send-btn');
+
+        const addMessage = (text, isUser) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = isUser ? 'flex justify-end' : 'flex justify-start';
+            
+            const bubble = document.createElement('div');
+            bubble.className = isUser 
+                ? 'bg-indigo-600 p-4 rounded-2xl rounded-tr-none max-w-xl shadow-lg text-sm' 
+                : 'bg-slate-800 border border-slate-700 p-4 rounded-2xl rounded-tl-none max-w-2xl shadow-lg text-sm leading-relaxed';
+            
+            bubble.innerHTML = text;
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            if (!isUser && window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        };
+
+        const sendMessage = async () => {
+            const msg = inputMsg.value.trim();
+            if (!msg) return;
+
+            addMessage(msg, true);
+            inputMsg.value = "";
+
+            try {
+                const res = await fetch('http://localhost:8000/preguntar', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ mensaje: msg })
+                });
+                const data = await res.json();
+                addMessage(data.respuesta, false);
+            } catch (e) {
+                addMessage("❌ Error: Chequeá que la terminal diga 'Uvicorn running'.", false);
+            }
+        };
+
+        sendBtn.onclick = sendMessage;
+        inputMsg.onkeypress = (e) => { if(e.key === 'Enter') sendMessage(); };
+    </script>
+</body>
+</html>

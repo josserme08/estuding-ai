@@ -1,0 +1,22 @@
+# Seguridad y Secretos (LO MÁS IMPORTANTE)
+.env
+api_key.txt
+*.pem
+
+# Archivos de Python (Basura del sistema)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Archivos de Sistema (Windows/Mac)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Archivos de Entorno de Desarrollo
+.vscode/
+.idea/
